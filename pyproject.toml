@@ -1,6 +1,6 @@
 [project]
 name = "power-quality-monitor"
-version = "0.1.0"
+version = "1.0.0"
 requires-python = ">=3.12"
 description = "Simulation-only three-phase power quality monitoring"
 [tool.pytest.ini_options]

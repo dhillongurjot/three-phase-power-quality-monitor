@@ -1,21 +1,22 @@
 """Local simulation-only power quality dashboard. Run: streamlit run app.py."""
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 import json
 import os
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from plotly.subplots import make_subplots
 import streamlit as st
 from src.config import SystemConfig
 from src.disturbances import Disturbance,KINDS,example_event
 from src.adc import ADCConfig,SensorConfig
-from src.pipeline import run_monitor
+from src.pipeline import run_monitor, monitor_for
 from src.event_logger import EventLog
 from src.signal_processing import fft_spectrum,harmonic_analysis,estimate_frequency
 from src.symmetrical_components import sequence_components
 from src.detection import DetectedEvent
+from src.measurements import instantaneous_power
+from src.reporting import workbook_bytes, load_verification, phase_rows, PHASE_HEADERS
 
 st.set_page_config(page_title="Three-phase power quality monitor",page_icon="⚡",layout="wide")
 PHASES="ABC"; COLORS=("#f27970","#edbf61","#67a6fd")
@@ -38,22 +39,25 @@ def initialize():
     if "system" not in s:
         s.system=SystemConfig(); s.adc=ADCConfig()
         s.voltage_sensor=SensorConfig(300.,.15);s.current_sensor=SensorConfig(35.,.02)
-        s.seed=42;s.event=None;s.run_id=None
+        s.seed=42;s.event=None;s.run_id=None;s.monitor_max_order=7
         s.run=run_monitor(s.system,s.event,s.adc,s.voltage_sensor,s.current_sensor,s.seed)
 
 def configuration_dict():
     s=st.session_state
     return dict(system=asdict(s.system),adc=asdict(s.adc),voltage_sensor=asdict(s.voltage_sensor),
-                current_sensor=asdict(s.current_sensor),seed=s.seed,event=asdict(s.event) if s.event else None)
+                current_sensor=asdict(s.current_sensor),seed=s.seed,event=asdict(s.event) if s.event else None,
+                monitor=asdict(replace(monitor_for(s.system),max_harmonic=s.monitor_max_order)))
 
-def execute(event,system=None,adc=None,vs=None,cs=None,seed=None):
+def execute(event,system=None,adc=None,vs=None,cs=None,seed=None,max_order=None):
     s=st.session_state
     system=system or s.system;adc=adc or s.adc;vs=vs or s.voltage_sensor;cs=cs or s.current_sensor
     seed=s.seed if seed is None else seed
     # Run first, then commit the new state, only if the computation succeeds.
-    result=run_monitor(system,event,adc,vs,cs,seed)
+    max_order=s.monitor_max_order if max_order is None else max_order
+    result=run_monitor(system,event,adc,vs,cs,seed,replace(monitor_for(system),max_harmonic=max_order))
     s.system=system;s.adc=adc;s.voltage_sensor=vs;s.current_sensor=cs;s.seed=seed
-    s.event=event;s.run=result
+    s.event=event;s.run=result;s.monitor_max_order=max_order
+    s.pop('report_bytes',None)
     s.pop("overview_span",None)
     s.run_id=EventLog(DB).save(event.kind if event else "healthy",configuration_dict(),
             result.detection.events,result.acquisition.voltage.clipping_percent,result.acquisition.current.clipping_percent)
@@ -100,7 +104,7 @@ def header():
         st.error("Disturbance remained active at record end.")
     elif r.detection.events:
         st.warning(f"{len(r.detection.events)} detected event(s) in this record.")
-    else:
+    elif not (r.acquisition.voltage.clipping_percent or r.acquisition.current.clipping_percent):
         st.success("No alarms recorded in this simulated record.")
 
 def overview():
@@ -117,18 +121,44 @@ def overview():
     c[2].metric("Last quality frequency",display(d.frequency_hz[-1],"Hz",3))
     c[3].metric("Neutral current RMS",display(m.neutral_current_rms_a,"A",3))
     st.caption("Power and RMS cards describe the whole record, not a live grid. Reactive power uses the nominal-frequency fit; interpret cautiously during frequency deviation.")
-    st.subheader("Measured waveforms")
+    st.subheader("Waveforms and RMS monitoring")
     duration=s.system.duration_s
-    span=st.slider("Displayed interval (s)",0.,float(duration),(0.,float(duration)),step=min(.05,duration/20),key="overview_span")
+    # Default zoom: three nominal cycles; a disturbance defaults to its onset.
+    start=0. if s.event is None else max(0.,min(s.event.start_s,duration-3/s.system.frequency_hz))
+    stop=min(duration,start+3/s.system.frequency_hz)
+    span=st.slider("Raw waveform interval (s)",0.,float(duration),(float(start),float(stop)),
+                   step=min(.005,duration/100),key="overview_span")
     mask=(w.time_s>=span[0])&(w.time_s<=span[1])
-    # Plot all selected samples (no waveform decimation or aliasing).
+    selected_events=tuple(e for e in d.events if span[0]<=e.detected_s<=span[1])
+    detail=st.toggle("Magnify RMS variation",value=False,help="Auto-scale RMS charts to inspect small measurement noise. Otherwise use engineering-scale axes.")
+    nominal=monitor_for(s.system)
+    def rms_plot(t,values,label,nom):
+        fig=series(t,values,label,d.events)
+        if not detail:
+            fig.update_yaxes(range=[0,1.12*max(float(np.max(values)),max(nom))])
+        if not detail and label.startswith("Voltage"):
+            fig.add_hline(y=.9*nom[0],line_dash="dash",line_color="#edbf61",opacity=.5)
+            fig.add_hline(y=1.1*nom[0],line_dash="dash",line_color="#edbf61",opacity=.5)
+        return fig
     left,right=st.columns(2)
     with left:
-        chart(series(w.time_s[mask],w.voltage_v[mask],"Voltage (V)",d.events),"raw_v")
-        chart(series(d.rms_time_s,d.voltage_rms_v,"Voltage RMS (V)",d.events),"rms_v")
+        st.markdown("**Instantaneous voltage**")
+        chart(series(w.time_s[mask],w.voltage_v[mask],"Voltage (V)",selected_events),"raw_v")
+        st.markdown("**Voltage RMS — full record**")
+        chart(rms_plot(d.rms_time_s,d.voltage_rms_v,"Voltage RMS (V)",nominal.nominal_voltage_v),"rms_v")
     with right:
-        chart(series(w.time_s[mask],w.current_a[mask],"Current (A)",d.events),"raw_i")
-        chart(series(d.rms_time_s,d.current_rms_a,"Current RMS (A)",d.events),"rms_i")
+        st.markdown("**Instantaneous current**")
+        chart(series(w.time_s[mask],w.current_a[mask],"Current (A)",selected_events),"raw_i")
+        st.markdown("**Current RMS — full record**")
+        chart(rms_plot(d.rms_time_s,d.current_rms_a,"Current RMS (A)",nominal.nominal_current_a),"rms_i")
+    st.caption("Dotted vertical lines mark detection times; dashed amber lines mark voltage sag/swell entry thresholds on engineering-scale plots. RMS axes start at zero unless magnification is enabled.")
+    st.markdown("**Total instantaneous power — selected waveform interval**")
+    chart(series(w.time_s[mask],instantaneous_power(w)[mask].sum(axis=1),"Total power (W)",selected_events,height=280),"instant_power")
+    with st.expander("Detailed phase measurements and energy"):
+        st.dataframe(pd.DataFrame(phase_rows(r),columns=PHASE_HEADERS),hide_index=True,width="stretch")
+        cols=st.columns(4)
+        for col,lab,val in zip(cols,["Line AB","Line BC","Line CA"],m.line_voltage_rms_v): col.metric(lab,display(val,"V"))
+        cols[3].metric("Net energy",display(m.energy_kwh,"kWh",8))
     st.subheader("Detected events")
     show_events(d.events)
 
@@ -158,11 +188,14 @@ def config_page():
         inoise=b.number_input("Current noise RMS (A)",0.,1.,s.current_sensor.noise_std,.01)
         vgain=a.number_input("Voltage gain error (%)",-5.,5.,s.voltage_sensor.gain_error*100,.1)/100
         igain=b.number_input("Current gain error (%)",-5.,5.,s.current_sensor.gain_error*100,.1)/100
+        vbias=a.number_input("Voltage channel bias error (mV)",-100.,100.,s.voltage_sensor.bias_error_v*1000,1.)/1000
+        ibias=b.number_input("Current channel bias error (mV)",-100.,100.,s.current_sensor.bias_error_v*1000,1.)/1000
+        max_order=st.selectbox("Maximum harmonic order for alarm analysis",[7,11,15],index=[7,11,15].index(s.monitor_max_order))
         submitted=st.form_submit_button("Apply configuration and run healthy baseline",type="primary")
     if submitted:
         try:
             execute(None,SystemConfig(float(f),(vn,)*3,tuple(rs),tuple(ls),int(f*spc),duration),
-                    ADCConfig(bits,ref),SensorConfig(vscale,vnoise,vgain),SensorConfig(iscale,inoise,igain),int(seed))
+                    ADCConfig(bits,ref),SensorConfig(vscale,vnoise,vgain,vbias),SensorConfig(iscale,inoise,igain,ibias),int(seed),max_order)
             st.rerun()
         except ValueError as e: st.error(str(e))
 
@@ -187,8 +220,8 @@ def disturbance_page():
                 magnitude=st.number_input(label,lo,hi,float(default.magnitude),.01,key=f"mag_{kind}")
             else: magnitude=0.
             order=st.selectbox("Harmonic order",[2,3,5,7,11,13,15],index=1) if kind=="harmonics" else 3
-            if kind=="harmonics" and order>7:
-                st.warning("This monitor's default alarm analysis ends at the 7th harmonic; higher-order injections may be missed.")
+            if kind=="harmonics" and order>s.monitor_max_order:
+                st.warning(f"Alarm analysis ends at order {s.monitor_max_order}; increase it in Configuration to detect this harmonic.")
         run=st.form_submit_button("Run simulation and record events",type="primary")
     if run:
         try:
@@ -235,11 +268,17 @@ def quality():
     order=min(15,int((fs/2-1)/f))
     vh=harmonic_analysis(v,fs,f,order);ih=harmonic_analysis(i,fs,f,order)
     seq=sequence_components(vh.phasors_rms[0])
+    current_seq=sequence_components(ih.phasors_rms[0])
     c=st.columns(4)
     c[0].metric("Estimated frequency",display(f,"Hz",3))
     c[1].metric("Positive sequence",display(abs(seq.positive),"V"))
     c[2].metric("Negative sequence",display(abs(seq.negative),"V"))
     c[3].metric("Zero sequence",display(abs(seq.zero),"V"))
+    c=st.columns(4)
+    c[0].metric("Current positive sequence",display(abs(current_seq.positive),"A",3))
+    c[1].metric("Current negative sequence",display(abs(current_seq.negative),"A",3))
+    c[2].metric("Current zero sequence",display(abs(current_seq.zero),"A",3))
+    c[3].metric("Current sequence unbalance",display(current_seq.unbalance_percent,"%",3))
     st.caption("Selected exploratory window; transitional waveforms may produce misleading spectral estimates. Phasor reference is the start of the window.")
     left,right=st.columns(2)
     with left:
@@ -307,14 +346,19 @@ def verification():
 def reports():
     s=st.session_state;r=s.run;m=r.measurements
     st.subheader("Engineering data exports")
-    st.caption("CSV and JSON exports for the current simulated record; formatted workbook reports will be added on Day 4.")
+    st.caption("Export the current simulated record, measured results, events and frozen verification benchmark.")
+    if st.button("Prepare Excel report",type="primary"):
+        with st.spinner("Generating formatted workbook…"):
+            st.session_state.report_bytes=workbook_bytes(r,configuration_dict(),load_verification(VERIFICATION/"summary.json"))
+    if "report_bytes" in st.session_state:
+        st.download_button("Download engineering report (.xlsx)",st.session_state.report_bytes,
+                           "engineering_report.xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     w=r.acquisition.measured
     frame=pd.DataFrame(np.column_stack((w.time_s,w.voltage_v,w.current_a)),columns=["time_s","va_v","vb_v","vc_v","ia_a","ib_a","ic_a"])
     st.download_button("Download acquired samples CSV",frame.to_csv(index=False),"samples.csv","text/csv")
     st.download_button("Download detected events CSV",event_df(r.detection.events).to_csv(index=False),"events.csv","text/csv")
     st.download_button("Download configuration JSON",json.dumps(configuration_dict(),indent=2),"configuration.json","application/json")
-    metrics=pd.DataFrame({"phase":list(PHASES),"voltage_rms_v":m.phase_voltage_rms_v,
-        "current_rms_a":m.current_rms_a,"active_power_w":m.active_power_w,"reactive_power_var":m.fundamental_reactive_var})
+    metrics=pd.DataFrame(phase_rows(r),columns=PHASE_HEADERS)
     st.dataframe(metrics,hide_index=True,width="stretch")
     st.download_button("Download phase measurement CSV",metrics.to_csv(index=False),"measurements.csv","text/csv")
 
