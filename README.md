@@ -1,5 +1,7 @@
 # Three-Phase Power Quality Monitor
 
+[![Tests](https://github.com/dhillongurjot/three-phase-power-quality-monitor/actions/workflows/tests.yml/badge.svg)](https://github.com/dhillongurjot/three-phase-power-quality-monitor/actions/workflows/tests.yml)
+
 A Python application that simulates a three-phase electrical power system and monitors its power quality. It measures voltage, current, power and harmonic distortion, detects electrical disturbances, and displays the results through an interactive dashboard.
 
 The system models a 120/208 V, 60 Hz grounded-wye RL circuit, including sensor noise and ADC quantization. All measurements and alarms are derived from simulated digital samples. No physical electrical connection or external hardware is required.
