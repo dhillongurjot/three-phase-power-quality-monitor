@@ -1,16 +1,16 @@
-# Day 2 — Disturbances, digital measurements and screening
+# Disturbance modelling and digital signal processing
 
 ## Run from the existing project root
 
-No new packages are required. Activate the Day 1 virtual environment.
+Install the dependencies from requirements.txt and activate the virtual environment.
 
     python -m pytest -v
-    python demo_day2.py --all --csv
-    python demo_day2.py --event sag --plot --csv
-    python demo_day2.py --event harmonics --plot
-    python demo_day2.py --event frequency --plot
-    python demo_day2.py --event sag --phases AC --magnitude 0.7 --start-s 0.2 --end-s 0.6 --plot
-    python demo_day2.py --event harmonics --harmonic-order 11 --max-harmonic 15 --magnitude 0.12 --plot
+    python demo_disturbances.py --all --csv
+    python demo_disturbances.py --event sag --plot --csv
+    python demo_disturbances.py --event harmonics --plot
+    python demo_disturbances.py --event frequency --plot
+    python demo_disturbances.py --event sag --phases AC --magnitude 0.7 --start-s 0.2 --end-s 0.6 --plot
+    python demo_disturbances.py --event harmonics --harmonic-order 11 --max-harmonic 15 --magnitude 0.12 --plot
 
 Plots and CSV event records are written under data/ (already gitignored).
 Each CLI scenario selects one disturbance per 1-second record, or none.
@@ -91,8 +91,7 @@ This is not a root-cause classifier.
 
 ## Actual default scenario measurements
 
-Ran in development environment, Python 3.12, NumPy 2.3.5, SciPy 1.17.0.
-Thirty unittest tests passed (including eleven original tests), also pytest-compatible.
+These results exercise the ideal waveform model, without sensor errors or ADC quantization.
 Default scenario measurements, event onset 0.250 s:
 
 | Kind | Detection (s) | Extreme | Est. duration (s) |
@@ -109,14 +108,13 @@ Default scenario measurements, event onset 0.250 s:
 Healthy: no detected event. Swell additionally produced a measured overcurrent
 on phase B (11.979 A, confirmed at 0.275 s). These fixed scenarios are not
 an estimate of field performance, accuracy or recall on random events.
-Monte Carlo and separation of calibration/evaluation are Day 3 work.
+For randomized performance results, see [the verification protocol](verification.md).
 
-## Boundaries and next development
+## Model limitations
 
 Single requested disturbance per record. No simultaneous independent injections,
-no grid fault current calculations, no physical feeder/network model, no ADC yet.
+no grid fault current calculations or physical feeder/network model. The acquisition model is documented separately.
 Frequency estimator is a simple crossing estimator, not robust to all possible
 harmonics, noise or DC variation. Harmonic fit assumes quasi-stationary harmonics.
 A short event or boundary case may be missed because of the window and persistence.
-No standards/certification claims. Day 3 adds instrumentation, randomized validation,
-dashboard, and event logging. Day 2 CSV is an initial export, not the final report.
+No standards or certification claims. The integrated application adds simulated instrumentation, randomized validation, event logging, and Excel/CSV reports.

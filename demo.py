@@ -41,7 +41,7 @@ def main():
         axes[2].set_xlabel("Time (ms)")
         axes[2].set_ylim(0, m.total_active_w*1.25)
         fig.suptitle("Simulated three-phase grounded-wye RL system")
-        path = Path("data/day1_waveforms.png")
+        path = Path("data/healthy_waveforms.png")
         path.parent.mkdir(exist_ok=True)
         fig.savefig(path,dpi=160)
         print("Saved",path)

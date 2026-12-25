@@ -1,179 +1,139 @@
 # Three-Phase Power Quality Monitor
 
-Simulation-based electrical power quality monitoring instrument for a 120/208 V,
-60 Hz grounded-wye RL system. Models voltage and current disturbances, an idealized
-sensor/ADC acquisition chain, digital measurements and independent event detection.
-The local Streamlit application provides seven analysis views, SQLite event logging
-and Excel/CSV exports.
+A Python application that simulates a three-phase electrical power system and monitors its power quality. It measures voltage, current, power and harmonic distortion, detects electrical disturbances, and displays the results through an interactive dashboard.
 
-**Simulation only.** This project is not certified protection equipment, a feeder
-short-circuit model or a live electrical connection.
+The system models a 120/208 V, 60 Hz grounded-wye RL circuit, including sensor noise and ADC quantization. All measurements and alarms are derived from simulated digital samples. No physical electrical connection or external hardware is required.
+
+## Features
+
+- Three-phase AC circuit simulation with configurable resistance, inductance and supply frequency.
+- RMS voltage and current, active and reactive power, power factor and energy measurement.
+- Detection of voltage sag, swell, interruption, overcurrent, phase-voltage loss, imbalance, harmonics and frequency deviation.
+- Digital acquisition with configurable ADC resolution, sensor noise, gain error and clipping.
+- FFT spectrum, harmonic distortion (THD) and symmetrical component analysis.
+- Interactive Streamlit dashboard, SQLite event logging and Excel/CSV exports.
+
+## Engineering knowledge applied
+
+This project combines concepts from my Computer Engineering studies at Toronto Metropolitan University:
+
+| Course / subject | Application |
+| --- | --- |
+| Electrical circuit analysis | Three-phase AC circuits, impedance, phasors, RL transients and complex power. |
+| Signals and systems (ELE 532 concepts) | Sampling, Fourier analysis, frequency estimation, harmonic analysis and numerical signal processing. |
+| Microprocessor Systems (COE 538) | ADC resolution, quantization, sampling and conversion of sensor signals into digital data. |
+| Analog electronics (ELE 404) | Sensor scaling, gain, bias, noise and measurement limitations. |
+| Object-oriented programming (COE 428 concepts) | Modular design, separation of responsibilities, testing and maintainable interfaces. |
+| Engineering mathematics and probability | Differential equations, complex arithmetic, least-squares fitting and randomized verification. |
+
+## System architecture
+
+```mermaid
+flowchart LR
+    S[Three-phase RL system] --> A[Sensor and ADC model]
+    A --> M[Digital measurements]
+    M --> D[Event detection]
+    M --> U[Dashboard and reports]
+    D --> U
+    D --> L[(SQLite event log)]
+```
+
+The detector uses acquired waveforms and configured nominal ratings. The injected disturbance label is not passed to the detector; it is used as ground truth for verification.
 
 ## Demonstration
 
-![Measured phase A voltage sag and trailing-window RMS, from actual simulation](docs/assets/sag_detection.png)
+A simulated phase A voltage sag reduces the supply to 65% of nominal between 0.25 and 0.75 s. The 12-bit acquisition chain measures approximately 78 V RMS and confirms the disturbance at 0.2667 s (16.7 ms after onset).
 
-A phase A voltage reduction to 65% of nominal from 0.25 to 0.75 s produces
-78 V RMS during the event. The 12-bit acquisition demonstration detects it at
-0.2667 s (16.7 ms latency); noise and quantization are included.
+![Phase A voltage sag and measured RMS trend](docs/assets/sag_detection.png)
 
-## Engineering architecture
+## Dashboard
 
-```mermaid
-flowchart TD
-    C[System configuration] --> S[Three-phase source and RL model]
-    E[Disturbance scenario] --> S
-    S --> A[Sensor scaling, noise, clipping and ADC]
-    A --> M[Sample-based electrical measurements]
-    A --> D[Independent detector]
-    D --> Q[Sliding RMS, frequency, harmonics and sequence components]
-    Q --> T[Thresholds, hysteresis and persistence]
-    M --> U[Dashboard and engineering exports]
-    T --> U
-    T --> DB[(SQLite event history)]
-    E -. Ground truth for verification only .-> V[Monte Carlo evaluation]
-    T --> V
-    V --> U
-```
+### Healthy system overview
 
-The detector receives reconstructed waveforms and nominal operating settings,
-not disturbance labels or the changed load. Ground truth is isolated to
-simulation generation and evaluation.
+![Healthy system overview](docs/assets/dashboard-overview.png)
 
-### Electrical and signal-processing model
+### Voltage sag detection
 
-| Parameter | Default |
-|---|---:|
-| Phase voltage / line voltage | 120 / 207.846 V RMS |
-| Frequency | 60 Hz |
-| Resistance / inductance per phase | 10 Ω / 20 mH |
-| Sampling rate | 15,360 samples/s per channel |
-| Samples per nominal cycle | 256 |
-| ADC / reference | 12 bits / 3.3 V |
-| Voltage / current sensor range | ±300 V / ±35 A peak |
+![Voltage sag detection](docs/assets/dashboard-sag.png)
 
-- Steady-state solution uses complex impedance, Z = R + jωL.
-- Time-domain current solves the RL differential equation under a first-order-hold voltage assumption.
-- Active power is the mean of instantaneous voltage-current products.
-- Reactive power is fundamental-only; aggregate apparent power is the arithmetic phase sum.
-- Detection uses one-cycle RMS and six-cycle quality windows, with half-cycle updates and two-window persistence.
-- FFT uses Hann coherent-gain compensation; frequency-tracked least squares estimates harmonic RMS and THD.
-- Fortescue transform computes positive, negative and zero sequence phasors.
+### Harmonic and FFT analysis
 
-Supported scenarios: sag, swell, interruption, overcurrent, phase-voltage loss,
-voltage imbalance, harmonic distortion and frequency deviation. Phase loss models
-a collapsed applied voltage, not a physical open conductor.
+![Harmonic and FFT analysis](docs/assets/dashboard-harmonics.png)
+
+### Verification results
+
+![Randomized verification results](docs/assets/dashboard-verification.png)
 
 ## Verification
 
-The healthy time-domain model matches independent steady-state active power and
-phase current within approximately 0.005% at the default sampling rate.
+A randomized evaluation of 1,000 simulated cases, separate from 100 pilot cases, measured performance using frozen detector thresholds.
 
-A frozen-threshold Monte Carlo evaluation used 100 separate pilot cases, 1,000
-evaluation cases, and 32 paired ADC cases repeated at four resolutions.
-The evaluation deliberately includes subthreshold disturbances and short events.
-
-| Metric | Actual evaluation result |
-|---|---:|
-| Evaluation cases | 1,000 |
+| Metric | Result |
+| --- | ---: |
 | Binary alarm accuracy | 87.40% |
-| Binary alarm F1 | 91.32% |
-| Strict type/phase/timing recall | 632/789 (80.10%) |
+| Binary alarm F1 score | 91.32% |
+| Strict event recall (type, phase and timing) | 80.10% (632/789) |
 | Strict alert precision | 59.45% |
-| Healthy simulations with alarms | 0/211 |
-| First detected label accuracy | 72.20% |
-| Matched mean / p95 latency | 36.65 / 86.29 ms |
-| Phase voltage RMS MAE | 0.1160 V |
-| Phase current RMS MAE | 0.00957 A |
+| Healthy cases with alarms | 0/211 |
+| Mean matched-event detection latency | 36.65 ms |
+| RMS voltage mean absolute error | 0.1160 V |
+| RMS current mean absolute error | 0.00957 A |
 
-![Actual strict recall by injected disturbance type](docs/assets/strict_recall.png)
+![Strict event recall by disturbance type](docs/assets/strict_recall.png)
 
-Binary alarm presence does not establish correct classification. Unmatched
-alerts include secondary effects and transition labels. Imbalance detection
-is particularly limited (36/100). Full reproducible outputs are in
-[`verification/`](verification/); see [the protocol](docs/day3.md) for metrics
-and distributions.
+Binary alarm accuracy does not measure correct disturbance classification. Strict precision includes unmatched secondary and transition alerts; imbalance detection remains a notable limitation. Full evaluation data and the paired ADC study are available in [verification](verification/) and the [verification protocol](docs/verification.md).
 
-![Actual paired ADC quantization error comparison](docs/assets/adc_resolution.png)
+## Getting started
 
-Increasing ADC resolution reduced quantization RMSE; strict recall was unchanged
-across resolutions in this small paired study. Sensor error and detection
-thresholds also matter.
+Python 3.12 is recommended. From the repository root:
 
-## Local setup
-
-Python 3.12 is recommended. Tested on macOS Apple Silicon (Day 1–3 foundation)
-and a Linux development environment.
-
-```sh
-python3.12 -m venv .venv
+```bash
+python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pytest -q
 python -m streamlit run app.py
 ```
 
-Open http://127.0.0.1:8501. The app binds to loopback by default. No hardware
-or paid services are required. The SQLite database is created locally under
-`data/` and excluded from version control.
+Open http://127.0.0.1:8501. Select a disturbance, run the simulation, and inspect the results. The Engineering reports page exports the current record as an Excel workbook or CSV files.
 
-### Commands
+### Command-line examples
 
-```sh
-make demo          # analytical/time-domain baseline
-make disturbances  # all eight default disturbance cases
-make adc           # 12-bit sensor acquisition example
-make verify        # repeat frozen experiment (100 + 1000 + 128 runs)
-make report        # local Excel report under reports/
-make app           # dashboard
-make figures       # reproduce documentation charts
+```bash
+make demo          # healthy electrical model
+make disturbances  # supported disturbances
+make adc           # acquisition example
+make report        # generate Excel report
+make verify        # reproduce randomized evaluation
 make test          # regression tests
 ```
 
-The dashboard includes system overview, configuration, disturbance simulator,
-power quality analysis, event history, verification and engineering reports.
-The report page prepares an XLSX snapshot with numeric measurements, native
-charts, events, configuration, full sampled data and the frozen verification
-benchmark. CSV and JSON exports remain available.
-
-## Repository layout
+## Repository structure
 
 ```text
-src/
-  config.py, power_system.py, loads.py      # circuit and transient model
-  disturbances.py                         # scenario generator
-  measurements.py, signal_processing.py   # numerical measurements
-  symmetrical_components.py               # sequence transform
-  detection.py                            # independent event state machines
-  adc.py, pipeline.py                      # instrument acquisition and integration
-  monte_carlo.py                          # reproducible statistical evaluation
-  event_logger.py, reporting.py            # SQLite and Excel exports
-app.py                                    # local dashboard
-tests/                                    # analytical and integration tests
-verification/                             # independent experiment outputs
-docs/                                     # engineering report and demonstration guide
-.github/workflows/tests.yml                # automated regression testing
+app.py                  Interactive dashboard
+demo.py                 Electrical baseline
+demo_disturbances.py    Disturbance examples and plots
+demo_acquisition.py     Sensor and ADC example
+export_report.py        Excel report generator
+generate_figures.py     Reproducible documentation plots
+src/                    Simulation, acquisition, DSP and detection
+tests/                  Regression and integration tests
+verification/           Reproducible evaluation data
+docs/                   Technical documentation and figures
+.github/workflows/      Automated tests
 ```
+
+Local generated data, SQLite databases, reports and virtual environments are excluded from version control.
 
 ## Documentation
 
 - [Technical engineering report](docs/engineering_report.md)
-- [Day 1 theory and modelling](docs/engineering_report.md#2-electrical-model)
-- [Day 2 detection and DSP](docs/day2.md)
-- [Day 3 instrumentation and verification protocol](docs/day3.md)
-- [Demonstration, deployment and repository handoff](docs/demo_guide.md)
-- [Technical interview preparation](docs/interview_guide.md)
+- [Disturbance detection and DSP](docs/signal_processing.md)
+- [Acquisition and verification protocol](docs/verification.md)
+- [Demonstration guide](docs/demo_guide.md)
+- [Technical walkthrough](docs/technical_walkthrough.md)
 
-## Limitations and next work
+## Limitations
 
-Ideal sources and neutral, fixed linear RL branches, one injected event per
-record and simplified simultaneous ADC sampling. No source impedance,
-transformer/feeder topology, analog anti-alias simulation or live protection logic.
-The quality gate intentionally suppresses estimates during gross voltage
-disturbances and can miss simultaneous anomalies. Zero crossings are susceptible
-to heavy noise and distortion. Thresholds are educational and not asserted to
-meet IEEE/IEC compliance. The benchmark is synthetic, not field validation.
-
-Potential extensions include equipment/network impedance, overlapping disturbances,
-frequency-tracking robust to distortion, revised alert grouping with a new
-untouched validation set, and physical isolated low-voltage instrumentation.
+This is a simulation-based educational project, not a certified protection system or live-grid monitor. It assumes ideal sources, linear RL loads and a single injected disturbance per record. It does not model a feeder short circuit, physical open conductor, analog anti-aliasing or hardware calibration. The evaluation is synthetic and does not establish field performance or compliance with electrical standards.

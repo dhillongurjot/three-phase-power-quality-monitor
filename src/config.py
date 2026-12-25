@@ -31,4 +31,4 @@ class SystemConfig:
         if not isclose(n, round(n), rel_tol=0, abs_tol=1e-7) or n < 4:
             raise ValueError("Duration must contain an integer number of samples (at least four)")
         if cycles < 1 or not isclose(cycles, round(cycles), rel_tol=0, abs_tol=1e-7):
-            raise ValueError("Day 1 requires a whole number of fundamental cycles")
+            raise ValueError("Record duration must contain a whole number of fundamental cycles")

@@ -184,7 +184,7 @@ def experiment(output:Path,n=1000,pilot_n=100,paired_n=32,workers=1,
     paired=evaluate([replace(c,adc=ADCConfig(bits)) for bits in (8,10,12,16) for c in base],workers)
     write_csv(output/"adc_comparison_cases.csv",paired)
     comparisons=[dict(bits=b,**summarize([r for r in paired if r["bits"]==b])) for b in (8,10,12,16)]
-    summary=dict(protocol="v1 frozen Day 2 thresholds",evaluation_seed=seed,pilot_seed=pilot_seed,
+    summary=dict(protocol="v1 frozen detector thresholds",evaluation_seed=seed,pilot_seed=pilot_seed,
                  paired_seed=paired_seed,pilot=summarize(pilot),evaluation=summarize(test),paired_adc=comparisons)
     (output/"summary.json").write_text(json.dumps(summary,indent=2,allow_nan=False))
     print(json.dumps({k:v for k,v in summary["evaluation"].items() if k not in ("per_kind","labels","confusion_matrix")},indent=2),flush=True)

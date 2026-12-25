@@ -83,7 +83,7 @@ def harmonic_analysis(values, fs: float, fundamental_hz: float,
                       max_order: int = 15) -> Harmonics:
     """Joint least-squares DC + harmonic fit at a supplied fundamental estimate.
 
-    Phasors use the sine reference of Day 1. Orders 1..max_order included.
+    Phasors use the model's sine reference. Orders 1..max_order included.
     Estimates intended for quasi-stationary windows; no interharmonic attribution.
     """
     x=_samples(values)

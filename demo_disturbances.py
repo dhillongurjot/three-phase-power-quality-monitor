@@ -1,4 +1,4 @@
-"""Day 2 command-line demo, event CSV and optional plots."""
+"""Disturbance command-line demo, event CSV and optional plots."""
 import argparse
 import csv
 from dataclasses import asdict, fields, replace
@@ -76,7 +76,7 @@ def plot(kind,event,w,r,monitor):
     axes[5].set_xlabel("Time (s); dotted purple = detection time; quality gaps = gated data")
     fig.suptitle(f"Simulated power quality monitor — {kind.replace('_',' ')}")
     folder=Path("data"); folder.mkdir(exist_ok=True)
-    path=folder/f"day2_{kind}.png"
+    path=folder/f"disturbance_{kind}.png"
     fig.savefig(path,dpi=150)
     plt.close(fig)
     print("Saved",path)
@@ -111,7 +111,7 @@ def plot(kind,event,w,r,monitor):
         axes[1].text(.5,.5,"Frequency unavailable: insufficient voltage",ha="center",va="center",transform=axes[1].transAxes)
         axes[1].set_axis_off()
     fig.suptitle("Simulated spectral illustration — central scenario window")
-    path=folder/f"day2_{kind}_spectrum.png"
+    path=folder/f"disturbance_{kind}_spectrum.png"
     fig.savefig(path,dpi=150)
     plt.close(fig)
     print("Saved",path)

@@ -177,8 +177,8 @@ and generated spurious sag alarms: instrumentation limitations matter.
 
 ## 7. Statistical verification
 
-The protocol is documented in [Day 3](day3.md). Pilot, test and paired ADC
-seeds were independent; the Day 2 thresholds were frozen before the 1,000-case
+The protocol is documented in [the evaluation protocol](verification.md). Pilot, test and paired ADC
+seeds were independent; the detector thresholds were frozen before the 1,000-case
 evaluation. One injected event (or healthy) per 0.75-second record. Loads,
 starting time, magnitude, duration, phase, sensor noise/gain and ADC bits
 were randomized. Difficult subthreshold events were retained.

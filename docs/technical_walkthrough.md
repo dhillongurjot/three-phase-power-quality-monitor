@@ -1,23 +1,4 @@
-# Technical interview preparation
-
-## 60-second explanation
-
-I developed a simulated three-phase power quality monitoring instrument in
-Python. The electrical model generates 120/208 V, 60 Hz ABC waveforms with
-linear RL loads and controlled voltage, load, frequency and harmonic
-disturbances. A time-domain solver preserves the inductor response rather
-than assuming instantaneous steady state. I modelled an idealized configurable
-ADC acquisition chain with sensor gain, noise, clipping and quantization.
-The detector independently calculates sliding RMS, frequency, harmonic
-distortion and symmetrical components. It records events using thresholds,
-hysteresis and persistence.
-
-I verified the healthy model against circuit calculations and evaluated
-the frozen detector on 1,000 randomized synthetic cases: 87.4% binary
-alarm accuracy, 80.1% strict type/phase/timing recall and 36.65 ms mean
-matched detection latency. The application includes a local Streamlit
-dashboard, SQLite history and Excel/CSV reporting. It is a simulation,
-not utility-certified protective equipment.
+# Technical walkthrough
 
 ## Walk through an actual phase A sag
 
@@ -41,7 +22,7 @@ not utility-certified protective equipment.
 8. SQLite stores run metadata separately from detected events. The
    verification module compares the record with the isolated ground truth.
 
-## Interview questions
+## Design decisions and measurement interpretation
 
 **Why three phases?** Balanced sinusoidal phase voltages and currents
 are separated by 120°. The phase currents sum to zero in a balanced
@@ -108,19 +89,3 @@ tracker, calibrate on a development split, then report a fresh
 untouched evaluation. Extend electrical and instrument physics as
 needed. Do not optimize on the held-out results and claim they remain fresh.
 
-## Resume bullets (choose 3)
-
-- Developed a Python-based three-phase power quality monitor modelling 120/208 V,
-  60 Hz RL loads and eight configurable electrical disturbances.
-- Implemented a first-order-hold RL solver and sample-based electrical/DSP
-  measurements, validating default current and active power within ~0.005%
-  of independent analytical calculations.
-- Evaluated frozen detection thresholds on 1,000 randomized synthetic scenarios,
-  achieving 87.4% binary alarm accuracy and 80.1% strict event recall at 36.7 ms
-  mean matched detection latency.
-- Integrated configurable 8–16-bit ADC simulation, harmonic and symmetrical
-  component analysis, a Streamlit dashboard, SQLite event logging and Excel/CSV
-  reporting with automated regression tests.
-
-Use the measured qualifiers; do not substitute protection relay, field-tested,
-standards-compliant, or real-time hardware claims.

@@ -1,4 +1,4 @@
-"""Independent analytical and end-to-end checks for Day 2."""
+"""Independent analytical and end-to-end checks for disturbance detection."""
 import unittest
 from dataclasses import replace
 import numpy as np

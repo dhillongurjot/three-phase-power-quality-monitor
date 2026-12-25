@@ -1,17 +1,17 @@
-# Day 3: Simulated data acquisition, randomized verification, and dashboard
+# Simulated acquisition and verification protocol
 
 ## Setup
 
-Keep the Day 1/2 project and virtual environment. Install Day 3 dependencies:
+Activate the project virtual environment and install dependencies:
 
-    python -m pip install -r requirements-day3.txt
+    python -m pip install -r requirements.txt
     python -m pytest -v
-    python demo_day3.py --event sag --bits 12
+    python demo_acquisition.py --event sag --bits 12
     python -m streamlit run app.py
 
 The dashboard opens at http://localhost:8501. Stop it using Ctrl+C.
 The dashboard is configured for local-only use; no live electrical connection.
-The GitHub Actions workflow now installs all Day 3 dependencies.
+The GitHub Actions workflow installs the same requirements and runs the test suite.
 No physical ADC, sensor, mains connection, or FPGA is used.
 
 ## Acquisition model
@@ -50,7 +50,7 @@ The supplied verification/ files contain actual generated results from the
 default protocol, not synthetic performance claims.
 
 - 100 pilot scenarios (seed 20261223), thresholds inspected but not tuned.
-- 1,000 held-out simulated scenarios (seed 20261224), frozen Day 2 thresholds.
+- 1,000 held-out simulated scenarios (seed 20261224), frozen detector thresholds.
 - 32 independent paired ADC cases (seed 20261225) repeated at 8,10,12,16 bits,
   same underlying physics/noise seed, 128 total runs.
 - Every case is 0.75 s at 15,360 Hz. 20% probability healthy, each fault 10%.
@@ -126,8 +126,7 @@ app.py has seven navigable pages:
 - Event history: SQLite run/event tables, filter and CSV export.
 - Verification: stored evaluation summary, confusion matrix, per-class matches,
   latency and error distributions, paired ADC study.
-- Engineering reports: initial CSV/JSON exports. Formatted Excel and full
-  engineering report are Day 4.
+- Engineering reports: formatted Excel workbook and CSV/JSON exports.
 
 EventLog persists one run and its events atomically. Healthy runs also persist
 with zero event rows. Simulated event times use seconds within record;
@@ -136,10 +135,7 @@ and is gitignored; structured evaluation datasets are committed under verificati
 
 ## Validation and limits
 
-42 pytest tests passed, including the prior 30, new ADC, matching protocol,
-SQLite and Streamlit AppTest coverage of all seven pages plus a simulation action.
-The server launched successfully. Actual visual browser rendering could not be
-inspected in the development environment; verify on the Mac.
+The regression suite covers the circuit model, signal processing, ADC, matching protocol, SQLite, dashboard interaction and report generation. The dashboard and report generation have been exercised on macOS.
 One injected disturbance per record, no grid fault solver, no physical
 instrumentation, no standard certification, no real-time electrical protection.
 The results are from synthetic randomized cases, not representative of field
