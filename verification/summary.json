@@ -1,0 +1,1200 @@
+{
+  "protocol": "v1 frozen Day 2 thresholds",
+  "evaluation_seed": 20261224,
+  "pilot_seed": 20261223,
+  "paired_seed": 20261225,
+  "pilot": {
+    "n": 100,
+    "tp": 67,
+    "tn": 23,
+    "fp": 0,
+    "fn": 10,
+    "precision": 1.0,
+    "recall": 0.8701298701298701,
+    "f1": 0.9305555555555556,
+    "false_alarm_rate": 0.0,
+    "missed_detection_rate": 0.12987012987012986,
+    "accuracy": 0.9,
+    "matched_events": 65,
+    "unmatched_alerts": 66,
+    "strict_recall": 0.8441558441558441,
+    "strict_alert_precision": 0.4961832061068702,
+    "first_label_accuracy": 0.71,
+    "latency_mean_ms": 32.039248704497254,
+    "latency_p95_ms": 69.94467438187533,
+    "per_kind": [
+      {
+        "kind": "healthy",
+        "n": 23,
+        "matched": 0,
+        "first_label_correct": 23
+      },
+      {
+        "kind": "sag",
+        "n": 11,
+        "matched": 10,
+        "first_label_correct": 10
+      },
+      {
+        "kind": "swell",
+        "n": 9,
+        "matched": 7,
+        "first_label_correct": 7
+      },
+      {
+        "kind": "interruption",
+        "n": 12,
+        "matched": 12,
+        "first_label_correct": 2
+      },
+      {
+        "kind": "overcurrent",
+        "n": 8,
+        "matched": 8,
+        "first_label_correct": 8
+      },
+      {
+        "kind": "phase_loss",
+        "n": 14,
+        "matched": 14,
+        "first_label_correct": 7
+      },
+      {
+        "kind": "imbalance",
+        "n": 7,
+        "matched": 2,
+        "first_label_correct": 2
+      },
+      {
+        "kind": "harmonics",
+        "n": 6,
+        "matched": 6,
+        "first_label_correct": 6
+      },
+      {
+        "kind": "frequency",
+        "n": 10,
+        "matched": 6,
+        "first_label_correct": 6
+      }
+    ],
+    "labels": [
+      "healthy",
+      "sag",
+      "swell",
+      "interruption",
+      "overcurrent",
+      "phase_loss",
+      "imbalance",
+      "harmonics",
+      "frequency"
+    ],
+    "confusion_matrix": [
+      [
+        23,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        7,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        10,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        7,
+        0,
+        0,
+        0,
+        7,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        0
+      ],
+      [
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6
+      ]
+    ],
+    "voltage_rms_mae_v": 0.11570617659887619,
+    "current_rms_mae_a": 0.009255731398657006,
+    "frequency_abs_error_hz": 0.002723826392087858,
+    "thd_abs_error_pp": 0.035260262103313254,
+    "voltage_quantization_rmse_v": 0.2214758743147253,
+    "current_quantization_rmse_a": 0.025774784465431213,
+    "voltage_total_rmse_v": 0.4757190781614835,
+    "current_total_rmse_a": 0.05723214069006727,
+    "voltage_clip_pct": 0.0,
+    "current_clip_pct": 0.0
+  },
+  "evaluation": {
+    "n": 1000,
+    "tp": 663,
+    "tn": 211,
+    "fp": 0,
+    "fn": 126,
+    "precision": 1.0,
+    "recall": 0.8403041825095057,
+    "f1": 0.9132231404958677,
+    "false_alarm_rate": 0.0,
+    "missed_detection_rate": 0.1596958174904943,
+    "accuracy": 0.874,
+    "matched_events": 632,
+    "unmatched_alerts": 431,
+    "strict_recall": 0.8010139416983524,
+    "strict_alert_precision": 0.5945437441204139,
+    "first_label_accuracy": 0.722,
+    "latency_mean_ms": 36.65250137738323,
+    "latency_p95_ms": 86.28565862999405,
+    "per_kind": [
+      {
+        "kind": "healthy",
+        "n": 211,
+        "matched": 0,
+        "first_label_correct": 211
+      },
+      {
+        "kind": "sag",
+        "n": 99,
+        "matched": 91,
+        "first_label_correct": 91
+      },
+      {
+        "kind": "swell",
+        "n": 92,
+        "matched": 66,
+        "first_label_correct": 64
+      },
+      {
+        "kind": "interruption",
+        "n": 87,
+        "matched": 86,
+        "first_label_correct": 21
+      },
+      {
+        "kind": "overcurrent",
+        "n": 113,
+        "matched": 88,
+        "first_label_correct": 88
+      },
+      {
+        "kind": "phase_loss",
+        "n": 98,
+        "matched": 98,
+        "first_label_correct": 44
+      },
+      {
+        "kind": "imbalance",
+        "n": 100,
+        "matched": 36,
+        "first_label_correct": 36
+      },
+      {
+        "kind": "harmonics",
+        "n": 104,
+        "matched": 85,
+        "first_label_correct": 85
+      },
+      {
+        "kind": "frequency",
+        "n": 96,
+        "matched": 82,
+        "first_label_correct": 82
+      }
+    ],
+    "labels": [
+      "healthy",
+      "sag",
+      "swell",
+      "interruption",
+      "overcurrent",
+      "phase_loss",
+      "imbalance",
+      "harmonics",
+      "frequency"
+    ],
+    "confusion_matrix": [
+      [
+        211,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        91,
+        0,
+        0,
+        0,
+        0,
+        6,
+        0,
+        0
+      ],
+      [
+        8,
+        0,
+        64,
+        0,
+        2,
+        0,
+        18,
+        0,
+        0
+      ],
+      [
+        0,
+        66,
+        0,
+        21,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        25,
+        0,
+        0,
+        0,
+        88,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        54,
+        0,
+        0,
+        0,
+        44,
+        0,
+        0,
+        0
+      ],
+      [
+        58,
+        6,
+        0,
+        0,
+        0,
+        0,
+        36,
+        0,
+        0
+      ],
+      [
+        19,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        85,
+        0
+      ],
+      [
+        14,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        82
+      ]
+    ],
+    "voltage_rms_mae_v": 0.116038115644957,
+    "current_rms_mae_a": 0.00956969837497123,
+    "frequency_abs_error_hz": 0.002558426910493715,
+    "thd_abs_error_pp": 0.036549897232471165,
+    "voltage_quantization_rmse_v": 0.22064821049680103,
+    "current_quantization_rmse_a": 0.02568556047333368,
+    "voltage_total_rmse_v": 0.4611610897933052,
+    "current_total_rmse_a": 0.05596203603884085,
+    "voltage_clip_pct": 0.0,
+    "current_clip_pct": 0.0
+  },
+  "paired_adc": [
+    {
+      "bits": 8,
+      "n": 32,
+      "tp": 22,
+      "tn": 5,
+      "fp": 0,
+      "fn": 5,
+      "precision": 1.0,
+      "recall": 0.8148148148148148,
+      "f1": 0.8979591836734694,
+      "false_alarm_rate": 0.0,
+      "missed_detection_rate": 0.18518518518518517,
+      "accuracy": 0.84375,
+      "matched_events": 20,
+      "unmatched_alerts": 14,
+      "strict_recall": 0.7407407407407407,
+      "strict_alert_precision": 0.5882352941176471,
+      "first_label_accuracy": 0.71875,
+      "latency_mean_ms": 37.437522721928815,
+      "latency_p95_ms": 79.8236708493807,
+      "per_kind": [
+        {
+          "kind": "healthy",
+          "n": 5,
+          "matched": 0,
+          "first_label_correct": 5
+        },
+        {
+          "kind": "sag",
+          "n": 3,
+          "matched": 3,
+          "first_label_correct": 3
+        },
+        {
+          "kind": "swell",
+          "n": 6,
+          "matched": 4,
+          "first_label_correct": 3
+        },
+        {
+          "kind": "interruption",
+          "n": 2,
+          "matched": 2,
+          "first_label_correct": 1
+        },
+        {
+          "kind": "overcurrent",
+          "n": 2,
+          "matched": 2,
+          "first_label_correct": 2
+        },
+        {
+          "kind": "phase_loss",
+          "n": 2,
+          "matched": 2,
+          "first_label_correct": 2
+        },
+        {
+          "kind": "imbalance",
+          "n": 5,
+          "matched": 2,
+          "first_label_correct": 2
+        },
+        {
+          "kind": "harmonics",
+          "n": 4,
+          "matched": 2,
+          "first_label_correct": 2
+        },
+        {
+          "kind": "frequency",
+          "n": 3,
+          "matched": 3,
+          "first_label_correct": 3
+        }
+      ],
+      "labels": [
+        "healthy",
+        "sag",
+        "swell",
+        "interruption",
+        "overcurrent",
+        "phase_loss",
+        "imbalance",
+        "harmonics",
+        "frequency"
+      ],
+      "confusion_matrix": [
+        [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3
+        ]
+      ],
+      "voltage_rms_mae_v": 0.1192282104131334,
+      "current_rms_mae_a": 0.011603882634604878,
+      "frequency_abs_error_hz": 6.8833827526759706e-15,
+      "thd_abs_error_pp": 0.07722784089656741,
+      "voltage_quantization_rmse_v": 0.6874725599733653,
+      "current_quantization_rmse_a": 0.08020180728480454,
+      "voltage_total_rmse_v": 0.7790876504021267,
+      "current_total_rmse_a": 0.09293700185109714,
+      "voltage_clip_pct": 0.0,
+      "current_clip_pct": 0.0
+    },
+    {
+      "bits": 10,
+      "n": 32,
+      "tp": 22,
+      "tn": 5,
+      "fp": 0,
+      "fn": 5,
+      "precision": 1.0,
+      "recall": 0.8148148148148148,
+      "f1": 0.8979591836734694,
+      "false_alarm_rate": 0.0,
+      "missed_detection_rate": 0.18518518518518517,
+      "accuracy": 0.84375,
+      "matched_events": 20,
+      "unmatched_alerts": 14,
+      "strict_recall": 0.7407407407407407,
+      "strict_alert_precision": 0.5882352941176471,
+      "first_label_accuracy": 0.71875,
+      "latency_mean_ms": 37.02085605526215,
+      "latency_p95_ms": 79.8236708493807,
+      "per_kind": [
+        {
+          "kind": "healthy",
+          "n": 5,
+          "matched": 0,
+          "first_label_correct": 5
+        },
+        {
+          "kind": "sag",
+          "n": 3,
+          "matched": 3,
+          "first_label_correct": 3
+        },
+        {
+          "kind": "swell",
+          "n": 6,
+          "matched": 4,
+          "first_label_correct": 3
+        },
+        {
+          "kind": "interruption",
+          "n": 2,
+          "matched": 2,
+          "first_label_correct": 1
+        },
+        {
+          "kind": "overcurrent",
+          "n": 2,
+          "matched": 2,
+          "first_label_correct": 2
+        },
+        {
+          "kind": "phase_loss",
+          "n": 2,
+          "matched": 2,
+          "first_label_correct": 2
+        },
+        {
+          "kind": "imbalance",
+          "n": 5,
+          "matched": 2,
+          "first_label_correct": 2
+        },
+        {
+          "kind": "harmonics",
+          "n": 4,
+          "matched": 2,
+          "first_label_correct": 2
+        },
+        {
+          "kind": "frequency",
+          "n": 3,
+          "matched": 3,
+          "first_label_correct": 3
+        }
+      ],
+      "labels": [
+        "healthy",
+        "sag",
+        "swell",
+        "interruption",
+        "overcurrent",
+        "phase_loss",
+        "imbalance",
+        "harmonics",
+        "frequency"
+      ],
+      "confusion_matrix": [
+        [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3
+        ]
+      ],
+      "voltage_rms_mae_v": 0.10931729957152156,
+      "current_rms_mae_a": 0.010852989772448399,
+      "frequency_abs_error_hz": 0.003288831912088064,
+      "thd_abs_error_pp": 0.028980381651485313,
+      "voltage_quantization_rmse_v": 0.16981603892370864,
+      "current_quantization_rmse_a": 0.019787430687657648,
+      "voltage_total_rmse_v": 0.37173234197464844,
+      "current_total_rmse_a": 0.047236914966160455,
+      "voltage_clip_pct": 0.0,
+      "current_clip_pct": 0.0
+    },
+    {
+      "bits": 12,
+      "n": 32,
+      "tp": 22,
+      "tn": 5,
+      "fp": 0,
+      "fn": 5,
+      "precision": 1.0,
+      "recall": 0.8148148148148148,
+      "f1": 0.8979591836734694,
+      "false_alarm_rate": 0.0,
+      "missed_detection_rate": 0.18518518518518517,
+      "accuracy": 0.84375,
+      "matched_events": 20,
+      "unmatched_alerts": 14,
+      "strict_recall": 0.7407407407407407,
+      "strict_alert_precision": 0.5882352941176471,
+      "first_label_accuracy": 0.71875,
+      "latency_mean_ms": 37.02085605526215,
+      "latency_p95_ms": 79.8236708493807,
+      "per_kind": [
+        {
+          "kind": "healthy",
+          "n": 5,
+          "matched": 0,
+          "first_label_correct": 5
+        },
+        {
+          "kind": "sag",
+          "n": 3,
+          "matched": 3,
+          "first_label_correct": 3
+        },
+        {
+          "kind": "swell",
+          "n": 6,
+          "matched": 4,
+          "first_label_correct": 3
+        },
+        {
+          "kind": "interruption",
+          "n": 2,
+          "matched": 2,
+          "first_label_correct": 1
+        },
+        {
+          "kind": "overcurrent",
+          "n": 2,
+          "matched": 2,
+          "first_label_correct": 2
+        },
+        {
+          "kind": "phase_loss",
+          "n": 2,
+          "matched": 2,
+          "first_label_correct": 2
+        },
+        {
+          "kind": "imbalance",
+          "n": 5,
+          "matched": 2,
+          "first_label_correct": 2
+        },
+        {
+          "kind": "harmonics",
+          "n": 4,
+          "matched": 2,
+          "first_label_correct": 2
+        },
+        {
+          "kind": "frequency",
+          "n": 3,
+          "matched": 3,
+          "first_label_correct": 3
+        }
+      ],
+      "labels": [
+        "healthy",
+        "sag",
+        "swell",
+        "interruption",
+        "overcurrent",
+        "phase_loss",
+        "imbalance",
+        "harmonics",
+        "frequency"
+      ],
+      "confusion_matrix": [
+        [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3
+        ]
+      ],
+      "voltage_rms_mae_v": 0.11001648672264105,
+      "current_rms_mae_a": 0.010875097155521225,
+      "frequency_abs_error_hz": 0.0028796365271650526,
+      "thd_abs_error_pp": 0.021267529227564693,
+      "voltage_quantization_rmse_v": 0.042274848699691586,
+      "current_quantization_rmse_a": 0.0049279915995394195,
+      "voltage_total_rmse_v": 0.3214761479657122,
+      "current_total_rmse_a": 0.0420763636818178,
+      "voltage_clip_pct": 0.0,
+      "current_clip_pct": 0.0
+    },
+    {
+      "bits": 16,
+      "n": 32,
+      "tp": 22,
+      "tn": 5,
+      "fp": 0,
+      "fn": 5,
+      "precision": 1.0,
+      "recall": 0.8148148148148148,
+      "f1": 0.8979591836734694,
+      "false_alarm_rate": 0.0,
+      "missed_detection_rate": 0.18518518518518517,
+      "accuracy": 0.84375,
+      "matched_events": 20,
+      "unmatched_alerts": 14,
+      "strict_recall": 0.7407407407407407,
+      "strict_alert_precision": 0.5882352941176471,
+      "first_label_accuracy": 0.71875,
+      "latency_mean_ms": 37.02085605526215,
+      "latency_p95_ms": 79.8236708493807,
+      "per_kind": [
+        {
+          "kind": "healthy",
+          "n": 5,
+          "matched": 0,
+          "first_label_correct": 5
+        },
+        {
+          "kind": "sag",
+          "n": 3,
+          "matched": 3,
+          "first_label_correct": 3
+        },
+        {
+          "kind": "swell",
+          "n": 6,
+          "matched": 4,
+          "first_label_correct": 3
+        },
+        {
+          "kind": "interruption",
+          "n": 2,
+          "matched": 2,
+          "first_label_correct": 1
+        },
+        {
+          "kind": "overcurrent",
+          "n": 2,
+          "matched": 2,
+          "first_label_correct": 2
+        },
+        {
+          "kind": "phase_loss",
+          "n": 2,
+          "matched": 2,
+          "first_label_correct": 2
+        },
+        {
+          "kind": "imbalance",
+          "n": 5,
+          "matched": 2,
+          "first_label_correct": 2
+        },
+        {
+          "kind": "harmonics",
+          "n": 4,
+          "matched": 2,
+          "first_label_correct": 2
+        },
+        {
+          "kind": "frequency",
+          "n": 3,
+          "matched": 3,
+          "first_label_correct": 3
+        }
+      ],
+      "labels": [
+        "healthy",
+        "sag",
+        "swell",
+        "interruption",
+        "overcurrent",
+        "phase_loss",
+        "imbalance",
+        "harmonics",
+        "frequency"
+      ],
+      "confusion_matrix": [
+        [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0,
+          1,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3
+        ]
+      ],
+      "voltage_rms_mae_v": 0.10995068371285507,
+      "current_rms_mae_a": 0.01085702082847938,
+      "frequency_abs_error_hz": 0.002794370099984844,
+      "thd_abs_error_pp": 0.020592986208332525,
+      "voltage_quantization_rmse_v": 0.0026427037936132642,
+      "current_quantization_rmse_a": 0.00030846900200746263,
+      "voltage_total_rmse_v": 0.3167859602915939,
+      "current_total_rmse_a": 0.041667095486098635,
+      "voltage_clip_pct": 0.0,
+      "current_clip_pct": 0.0
+    }
+  ]
+}
