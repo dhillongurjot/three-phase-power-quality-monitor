@@ -92,7 +92,7 @@ Python 3.12 is recommended. From the repository root:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-analytics.txt
 python -m pytest -q
 python -m streamlit run app.py
 ```
@@ -139,3 +139,32 @@ Local generated data, SQLite databases, reports and virtual environments are exc
 ## Limitations
 
 This is a simulation-based educational project, not a certified protection system or live-grid monitor. It assumes ideal sources, linear RL loads and a single injected disturbance per record. It does not model a feeder short circuit, physical open conductor, analog anti-aliasing or hardware calibration. The evaluation is synthetic and does not establish field performance or compliance with electrical standards.
+
+<!-- EXCEL ANALYTICS START -->
+
+## Engineering Data Analytics
+
+An automated Python-to-Excel analytics pipeline for electrical
+performance analysis and disturbance detection verification.
+
+- 1,000 simulated scenarios and 1,063 detector alerts.
+- Automated Excel dashboards and statistical analysis.
+- Interactive PivotTables, PivotCharts and slicers.
+- Power Query data transformation and refresh.
+- 49 passing automated tests.
+
+### Executive Dashboard
+
+![Excel Dashboard](docs/assets/excel-dashboard.png)
+
+### Interactive Disturbance Analysis
+
+![Disturbance Analysis](docs/assets/excel-pivot-analysis.png)
+
+### Power Query
+
+![Power Query](docs/assets/excel-power-query.png)
+
+All electrical measurements are simulated.
+
+<!-- EXCEL ANALYTICS END -->

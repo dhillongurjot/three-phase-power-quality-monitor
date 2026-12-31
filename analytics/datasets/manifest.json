@@ -1,0 +1,11 @@
+{
+  "run_id": "evaluation-20261224-ea96c05b25f1",
+  "source_sha256": "ea96c05b25f1bdd22bb9144bf5ca9c103d05fe872381bcc6176efb182d5ec46d",
+  "evaluation_seed": 20261224,
+  "scenario_rows": 1000,
+  "event_rows": 1063,
+  "measurement_rows": 3000,
+  "paired_adc_rows": 128,
+  "scope": "Simulated held-out evaluation main tables; separate paired ADC table; no pilot rows",
+  "replay": "Electrical measurements replayed against frozen RMS, frequency, THD and acquisition error metrics; alerts preserved"
+}

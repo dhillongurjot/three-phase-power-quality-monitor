@@ -1,0 +1,10 @@
+disturbance_type,magnitude_unit,magnitude_meaning
+healthy,none,not applicable
+sag,pu,retained voltage
+swell,pu,voltage multiplier
+interruption,pu,retained voltage
+overcurrent,pu,retained resistance
+phase_loss,pu,retained voltage
+imbalance,pu,retained voltage on injected phase
+harmonics,pu,harmonic amplitude / fundamental
+frequency,Hz,signed frequency shift
